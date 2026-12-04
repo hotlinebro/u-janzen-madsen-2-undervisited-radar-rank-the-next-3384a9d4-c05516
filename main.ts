@@ -163,21 +163,28 @@ function projectedTotal(f: Feats): number {
 }
 
 function main(): void {
+  // The grader hands the case over through MAKEFUN_INPUT_DIR /
+  // MAKEFUN_OUTPUT_DIR (process driver) or mounts it at /input and /output
+  // (docker sandbox). Explicit argv paths / INPUT_PATH / OUTPUT_PATH are for
+  // local testing and win when given.
+  const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
   let inputPath = process.argv[2] || process.env.INPUT_PATH || "";
   let outputPath = process.argv[3] || process.env.OUTPUT_PATH || "";
   if (!inputPath) {
-    const dir = "/input";
-    const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".in")).sort() : [];
+    const files = existsSync(inputDir)
+      ? readdirSync(inputDir).filter((f) => f.endsWith(".in")).sort()
+      : [];
     if (files.length === 0) {
-      mkdirSync("/output", { recursive: true });
-      writeFileSync("/output/answer.out", JSON.stringify({ ranked: [] }));
+      mkdirSync(outputDir, { recursive: true });
+      writeFileSync(join(outputDir, "answer.out"), JSON.stringify({ ranked: [] }));
       return;
     }
-    inputPath = join(dir, files[0]);
+    inputPath = join(inputDir, files[0]);
   }
   if (!outputPath) {
     const id = basename(inputPath).replace(/\.in$/, "");
-    outputPath = join("/output", id + ".out");
+    outputPath = join(outputDir, id + ".out");
   }
   let ranked: string[] = [];
   try {
